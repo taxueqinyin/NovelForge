@@ -78,6 +78,7 @@ async def generate_structured(
             timeout=timeout,
             track_stats=track_stats,
             return_logs=return_logs,
+            reasoning_effort=reasoning_effort,
         )
 
     native_result = await _generate_structured_native(

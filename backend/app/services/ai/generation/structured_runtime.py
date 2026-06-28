@@ -36,6 +36,7 @@ async def _run_instruction_flow_with_schema(
     timeout: float = 150,
     max_retry: int = 3,
     fail_soft: bool = False,
+    reasoning_effort: Optional[str] = None,
 ) -> Dict[str, Any]:
     """按 schema 运行指令流并聚合最终结果（内部函数）。
 
@@ -73,6 +74,7 @@ async def _run_instruction_flow_with_schema(
         timeout=timeout,
         max_retry=max_retry,
         track_stats=False,
+        reasoning_effort=reasoning_effort,
     ):
         event_type = event.get("type")
 
@@ -135,6 +137,7 @@ async def generate_structured_via_instruction_flow_model(
     card_prompt: Optional[str] = None,
     fail_soft: bool = False,
     return_logs: bool = False,
+    reasoning_effort: Optional[str] = None,
 ) -> BaseModel | Dict[str, Any]:
     """指令流结构化生成（对齐 `generate_structured` 签名）。"""
     del deps
@@ -173,6 +176,7 @@ async def generate_structured_via_instruction_flow_model(
         timeout=timeout if timeout is not None else 150,
         max_retry=max_retries,
         fail_soft=fail_soft,
+        reasoning_effort=reasoning_effort,
     )
 
     data = generated["data"]
