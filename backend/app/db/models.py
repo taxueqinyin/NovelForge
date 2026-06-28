@@ -71,6 +71,11 @@ class LLMConfig(SQLModel, table=True):
         default=False,
         sa_column=Column(sa.Boolean, nullable=False, server_default=sa.false()),
     )
+    # 思考/推理等级：none | low | medium | high（兼容 OpenAI reasoning_effort 语义）
+    reasoning_effort: str = Field(
+        default="none",
+        sa_column=Column(sa.String, nullable=False, server_default="none"),
+    )
     capability_last_checked_at: Optional[datetime] = Field(
         default=None,
         sa_column=Column(sa.DateTime, nullable=True),

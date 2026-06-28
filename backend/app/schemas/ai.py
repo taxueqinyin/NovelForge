@@ -3,6 +3,7 @@ from typing import Optional, Dict, Any, List, Literal
 
 
 ContinuationWordControlMode = Literal["prompt_only", "balanced"]
+ReasoningEffort = Literal["none", "low", "medium", "high"]
 
 class ContinuationRequest(BaseModel):
     previous_content: str = Field(default="", description="已写的章节内容")
@@ -34,6 +35,11 @@ class ContinuationRequest(BaseModel):
     prompt_name: Optional[str] = Field(default=None, description="参数卡选择的提示词名称")
     # 是否追加"直接输出连续的小说正文"尾缀（默认 True 兼容原有续写）
     append_continuous_novel_directive: bool = Field(default=True, description="是否追加连续小说正文指令")
+    # 思考/推理等级（覆盖 LLM 配置默认值）：none/low/medium/high
+    reasoning_effort: Optional[ReasoningEffort] = Field(
+        default=None,
+        description="思考/推理等级覆盖；不传则使用 LLM 配置中的 reasoning_effort",
+    )
 
 class ContinuationResponse(BaseModel):
     content: str
@@ -60,6 +66,11 @@ class AssistantChatRequest(BaseModel):
     context_summarization_enabled: Optional[bool] = Field(default=None, description="是否启用上下文摘要中间件（对过长对话做摘要压缩）")
     context_summarization_threshold: Optional[int] = Field(default=None, description="触发上下文摘要的 token 阈值")
     react_mode_enabled: Optional[bool] = Field(default=None, description="是否启用 React 文本协议工具调用模式")
+    # 思考/推理等级（覆盖 LLM 配置默认值）：none/low/medium/high
+    reasoning_effort: Optional["ReasoningEffort"] = Field(
+        default=None,
+        description="思考/推理等级覆盖；不传则使用 LLM 配置中的 reasoning_effort",
+    )
 
 
 class GeneralAIRequest(BaseModel):
@@ -76,6 +87,11 @@ class GeneralAIRequest(BaseModel):
     deps: Optional[str] = Field(default=None, description="依赖注入数据(JSON字符串)，例如实体名称列表等")
     # 是否过滤 AI 字段（基于 x-ai-exclude 标记）
     exclude_ai_fields: Optional[bool] = Field(default=True, description="是否过滤标记为 x-ai-exclude 的字段")
+    # 思考/推理等级（覆盖 LLM 配置默认值）：none/low/medium/high
+    reasoning_effort: Optional[ReasoningEffort] = Field(
+        default=None,
+        description="思考/推理等级覆盖；不传则使用 LLM 配置中的 reasoning_effort",
+    )
 
     class Config:
         extra = 'ignore'

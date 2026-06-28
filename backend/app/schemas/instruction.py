@@ -121,6 +121,12 @@ class InstructionGenerateRequest(BaseModel):
     # 依赖数据（如实体名列表）
     deps: Optional[str] = Field(default=None, description="依赖数据，用于校验")
 
+    # 思考/推理等级覆盖：none/low/medium/high；不传则使用 LLM 配置中的 reasoning_effort
+    reasoning_effort: Optional[Literal["none", "low", "medium", "high"]] = Field(
+        default=None,
+        description="思考/推理等级覆盖；不传则使用 LLM 配置中的 reasoning_effort",
+    )
+
 
 # ==================== SSE 事件类型 ====================
 

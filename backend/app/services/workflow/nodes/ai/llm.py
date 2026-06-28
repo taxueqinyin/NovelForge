@@ -27,6 +27,11 @@ class LLMInput(BaseModel):
     max_tokens: Optional[int] = Field(None, description="最大生成 token 数", gt=0)
     timeout: int = Field(60, description="超时时间（秒）", gt=0)
     max_retry: int = Field(3, description="最大重试次数", ge=0, le=10)
+    # 思考/推理等级覆盖（不传则使用 LLM 配置中的 reasoning_effort）
+    reasoning_effort: Optional[str] = Field(
+        default=None,
+        description="思考/推理等级覆盖：none/low/medium/high；不传则使用 LLM 配置中的 reasoning_effort",
+    )
 
 
 class LLMOutput(BaseModel):
@@ -120,6 +125,7 @@ class LLMGenerateNode(BaseNode[LLMInput, LLMOutput]):
                 temperature=input_data.temperature,
                 max_tokens=input_data.max_tokens,
                 timeout=input_data.timeout,
+                reasoning_effort=input_data.reasoning_effort,
             )
         except Exception as e:
             logger.error(f"[AI.LLM] 构建模型失败: {e}")

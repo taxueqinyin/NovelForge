@@ -15,6 +15,34 @@ from app.db.models import LLMConfig
 from app.services import llm_config_service
 
 
+# 思考/推理等级枚举；与前端 LLMConfig 菜单保持一致
+REASONING_EFFORT_VALUES = ("none", "low", "medium", "high")
+# Anthropic thinking.budget_tokens 各级别对应的预算 token 数
+_ANTHROPIC_THINKING_BUDGET = {
+    "low": 1024,
+    "medium": 4096,
+    "high": 16384,
+}
+# Google Gemini thinking_budget 各级别对应的预算 token 数
+_GOOGLE_THINKING_BUDGET = {
+    "low": 1024,
+    "medium": 4096,
+    "high": 16384,
+}
+
+
+def normalize_reasoning_effort(value: Optional[str]) -> Optional[str]:
+    """将任意输入归一化为合法枚举；空值/非法值统一回落为 None（按未设置处理）。"""
+    if value is None:
+        return None
+    raw = str(value).strip().lower()
+    if not raw or raw not in REASONING_EFFORT_VALUES:
+        return None
+    if raw == "none":
+        return None
+    return raw
+
+
 def _sanitize_common_generation_kwargs(
     *,
     temperature: Optional[float],
@@ -62,6 +90,7 @@ def build_chat_model_from_payload(
     max_tokens: Optional[int] = None,
     timeout: Optional[float] = None,
     thinking_enabled: Optional[bool] = None,
+    reasoning_effort: Optional[str] = None,
 ):
     if not api_key:
         raise ValueError("未提供 API Key")
@@ -80,6 +109,7 @@ def build_chat_model_from_payload(
         max_tokens=max_tokens,
         timeout=timeout,
     )
+    normalized_effort = normalize_reasoning_effort(reasoning_effort)
 
     if provider_name in {"openai_compatible", "openai"}:
         model_kwargs = {
@@ -88,8 +118,25 @@ def build_chat_model_from_payload(
             **_build_openai_family_transport_kwargs(transport),
             **common_kwargs,
         }
-        if thinking_enabled is not None:
-            model_kwargs["extra_body"] = {"enable_thinking": thinking_enabled}
+
+        # 兼容旧的 thinking_enabled 开关：当用户未显式指定 reasoning_effort 时，
+        # 仍根据该布尔值生成 enable_thinking。
+        extra_body: dict = {}
+        if normalized_effort:
+            extra_body["enable_thinking"] = True
+            # 兼容 OpenAI 兼容网关（Qwen / DeepSeek 等）把 reasoning_effort 放在 body
+            extra_body["reasoning_effort"] = normalized_effort
+        elif thinking_enabled is True:
+            extra_body["enable_thinking"] = True
+        elif thinking_enabled is False:
+            extra_body["enable_thinking"] = False
+
+        if extra_body:
+            model_kwargs["extra_body"] = extra_body
+
+        # 原生 OpenAI 通道：reasoning_effort 是顶层 model 参数
+        if provider_name == "openai" and normalized_effort:
+            model_kwargs["reasoning_effort"] = normalized_effort
 
         # `responses` 模式下统一走 `ChatOpenAI`。
         # 原先 openai_compatible 仍走 `ChatQwen`，会在流式 continuation 时构造出
@@ -108,7 +155,10 @@ def build_chat_model_from_payload(
             "api_key": api_key,
             **common_kwargs,
         }
-        if thinking_enabled is True:
+        if normalized_effort:
+            budget = _ANTHROPIC_THINKING_BUDGET.get(normalized_effort, 2048)
+            model_kwargs["thinking"] = {"type": "enabled", "budget_tokens": budget}
+        elif thinking_enabled is True:
             model_kwargs["thinking"] = {"type": "enabled", "budget_tokens": 2048}
         return ChatAnthropic(**model_kwargs)
 
@@ -117,8 +167,13 @@ def build_chat_model_from_payload(
             "model": model_name,
             "api_key": api_key,
         }
-        if thinking_enabled is not None:
-            model_kwargs["include_thoughts"] = thinking_enabled
+        # Gemini：reasoning_effort 对应 thinking_budget；仅启用时附带 include_thoughts
+        if normalized_effort:
+            budget = _GOOGLE_THINKING_BUDGET.get(normalized_effort, 4096)
+            model_kwargs["thinking_budget"] = budget
+            model_kwargs["include_thoughts"] = True
+        elif thinking_enabled is not None:
+            model_kwargs["include_thoughts"] = bool(thinking_enabled)
         if common_kwargs.get("max_tokens") is not None:
             model_kwargs["max_output_tokens"] = common_kwargs["max_tokens"]
         if common_kwargs.get("temperature") is not None:
@@ -147,8 +202,13 @@ def build_chat_model(
     max_tokens: Optional[int] = None,
     timeout: Optional[float] = None,
     thinking_enabled: Optional[bool] = None,
+    reasoning_effort: Optional[str] = None,
 ):
     cfg = _get_llm_config(session, llm_config_id)
+    # 优先使用请求级覆盖；未传则回落到 LLM 配置里的 reasoning_effort
+    effective_effort = reasoning_effort
+    if effective_effort is None:
+        effective_effort = normalize_reasoning_effort(getattr(cfg, "reasoning_effort", None))
     return build_chat_model_from_payload(
         provider=cfg.provider,
         model_name=cfg.model_name,
@@ -162,4 +222,5 @@ def build_chat_model(
         max_tokens=max_tokens,
         timeout=timeout,
         thinking_enabled=thinking_enabled,
+        reasoning_effort=effective_effort,
     )

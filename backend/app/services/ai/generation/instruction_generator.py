@@ -57,6 +57,7 @@ async def generate_instruction_stream(
     timeout: float = 150,
     max_retry: int = 3,
     track_stats: bool = True,
+    reasoning_effort: Optional[str] = None,
 ) -> AsyncIterator[Dict[str, Any]]:
     """生成指令流（带自动校验与修复）
     
@@ -83,7 +84,8 @@ async def generate_instruction_stream(
             llm_config_id=llm_config_id,
             temperature=temperature,
             max_tokens=max_tokens,
-            timeout=timeout
+            timeout=timeout,
+            reasoning_effort=reasoning_effort,
         )
     except Exception as e:
         logger.error(f"构建 ChatModel 失败: {e}")

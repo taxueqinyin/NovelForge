@@ -42,6 +42,7 @@ async def generate_structured(
     track_stats: bool = True,
     use_instruction_flow: bool = False,
     return_logs: bool = False,
+    reasoning_effort: Optional[str] = None,
 ) -> BaseModel | Dict[str, Any]:
     """结构化输出生成
     
@@ -90,6 +91,7 @@ async def generate_structured(
         temperature=temperature,
         timeout=timeout,
         track_stats=track_stats,
+        reasoning_effort=reasoning_effort,
     )
 
     if return_logs:
@@ -110,6 +112,7 @@ async def generate_review(
     temperature: Optional[float] = None,
     timeout: Optional[float] = None,
     track_stats: bool = True,
+    reasoning_effort: Optional[str] = None,
 ) -> str:
     """审核文本生成。"""
     if track_stats:
@@ -128,6 +131,7 @@ async def generate_review(
             temperature=temperature or 0.7,
             max_tokens=16384 if max_tokens is None else max_tokens,
             timeout=timeout or 150,
+            reasoning_effort=reasoning_effort,
         )
 
         messages = []
@@ -183,6 +187,7 @@ async def _generate_structured_native(
     temperature: Optional[float],
     timeout: Optional[float],
     track_stats: bool,
+    reasoning_effort: Optional[str] = None,
 ) -> BaseModel:
     """原生结构化输出实现（LangChain with_structured_output）。"""
 
@@ -205,6 +210,7 @@ async def _generate_structured_native(
                 temperature=temperature or 0.7,
                 max_tokens=16384 if max_tokens is None else max_tokens,
                 timeout=timeout or 150,
+                reasoning_effort=reasoning_effort,
             )
 
             structured_llm = model.with_structured_output(output_type)
@@ -433,6 +439,7 @@ async def _stream_continuation_single_round(
         temperature=request.temperature or 0.7,
         max_tokens=round_plan.max_tokens,
         timeout=request.timeout or 64,
+        reasoning_effort=getattr(request, "reasoning_effort", None),
     )
 
     messages = [

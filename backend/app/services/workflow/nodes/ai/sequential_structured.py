@@ -52,6 +52,11 @@ class SequentialStructuredInput(BaseModel):
         False,
         description="是否使用指令流模式（复杂结构推荐开启，简单结构可关闭以使用原生结构化）",
     )
+    # 思考/推理等级覆盖：none/low/medium/high；不传则使用 LLM 配置中的 reasoning_effort
+    reasoning_effort: Optional[str] = Field(
+        default=None,
+        description="思考/推理等级覆盖：none/low/medium/high；不传则使用 LLM 配置中的 reasoning_effort",
+    )
     overlap_size: int = Field(0, description="重叠窗口大小（可选，默认0）", ge=0)
     initial_carry: Optional[Dict[str, Any]] = Field(None, description="初始承接状态")
     carry_extract_expr: Optional[str] = Field(
@@ -177,6 +182,7 @@ class SequentialStructuredNode(BaseNode[SequentialStructuredInput, SequentialStr
                     use_instruction_flow=inputs.use_instruction_flow,
                     track_stats=True,
                     return_logs=True,
+                    reasoning_effort=inputs.reasoning_effort,
                 )
                 ai_result = generated["result"].model_dump(mode="json")
                 logger.info(f"[SequentialStructured] Item {index}: ✅ LLM 调用完成")

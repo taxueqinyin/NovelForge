@@ -270,6 +270,7 @@ async def run_review(session: Session, request: ReviewRunRequest) -> ReviewRunRe
             temperature=request.temperature,
             max_tokens=request.max_tokens,
             timeout=request.timeout,
+            reasoning_effort=getattr(request, "reasoning_effort", None),
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

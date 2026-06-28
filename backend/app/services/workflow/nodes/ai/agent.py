@@ -42,6 +42,11 @@ class AgentInput(BaseModel):
         json_schema_extra={"x-component": "ToolMultiSelect"}
     )
     max_steps: int = Field(10, ge=1, le=50, description="最大推理步数")
+    # 思考/推理等级覆盖：none/low/medium/high；不传则使用 LLM 配置中的 reasoning_effort
+    reasoning_effort: Optional[str] = Field(
+        default=None,
+        description="思考/推理等级覆盖：none/low/medium/high；不传则使用 LLM 配置中的 reasoning_effort",
+    )
 
 
 class AgentOutput(BaseModel):
@@ -87,6 +92,7 @@ class AgentNode(BaseNode[AgentInput, AgentOutput]):
             temperature=input_data.temperature,
             max_tokens=input_data.max_tokens,
             timeout=input_data.timeout,
+            reasoning_effort=input_data.reasoning_effort,
         )
         
         # 筛选工具

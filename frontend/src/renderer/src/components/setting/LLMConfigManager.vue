@@ -15,6 +15,17 @@
           <span v-else style="color: #909399; font-style: italic;">默认 ({{ row.provider }})</span>
         </template>
       </el-table-column>
+      <el-table-column label="思考等级" width="90">
+        <template #default="{ row }">
+          <el-tag
+            size="small"
+            :type="reasoningEffortTagType((row as any).reasoning_effort)"
+            effect="plain"
+          >
+            {{ reasoningEffortLabel((row as any).reasoning_effort) }}
+          </el-tag>
+        </template>
+      </el-table-column>
       <el-table-column prop="token_limit" label="Token上限" width="90" />
       <el-table-column prop="call_limit" label="调用上限" width="90" />
       <el-table-column label="能力标签" min-width="180">
@@ -152,6 +163,24 @@ function capabilityTagType(tag: string) {
   if (tag.includes('失败') || tag.includes('拦截') || tag.includes('不可用')) return 'danger'
   if (tag.includes('建议') || tag.includes('修复') || tag.includes('仅普通')) return 'warning'
   return 'success'
+}
+
+const REASONING_EFFORT_LABELS: Record<string, string> = {
+  none: '关闭',
+  low: '低',
+  medium: '中',
+  high: '高',
+}
+
+function reasoningEffortLabel(value: unknown): string {
+  if (typeof value !== 'string') return '关闭'
+  return REASONING_EFFORT_LABELS[value] || '关闭'
+}
+
+function reasoningEffortTagType(value: unknown): 'success' | 'warning' | 'info' {
+  if (value === 'high' || value === 'medium') return 'success'
+  if (value === 'low') return 'warning'
+  return 'info'
 }
 
 async function loadLLMConfigs() {

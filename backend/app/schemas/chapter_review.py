@@ -77,6 +77,11 @@ class ReviewRunRequest(BaseModel):
     max_tokens: Optional[int] = None
     timeout: Optional[float] = None
     meta: Dict[str, Any] = Field(default_factory=dict)
+    # 思考/推理等级覆盖：none/low/medium/high；不传则使用 LLM 配置中的 reasoning_effort
+    reasoning_effort: Optional[Literal["none", "low", "medium", "high"]] = Field(
+        default=None,
+        description="思考/推理等级覆盖；不传则使用 LLM 配置中的 reasoning_effort",
+    )
 
 
 class ReviewCardUpsertRequest(BaseModel):

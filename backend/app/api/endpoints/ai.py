@@ -187,6 +187,7 @@ async def generate_ai_content(
             temperature=request.temperature,
             timeout=request.timeout,
             deps=deps_str,
+            reasoning_effort=getattr(request, "reasoning_effort", None),
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -336,7 +337,8 @@ async def generate_with_instruction_stream(
                 context_info=request.context_info,
                 temperature=request.temperature or 0.7,
                 max_tokens=request.max_tokens,
-                timeout=request.timeout or 150
+                timeout=request.timeout or 150,
+                reasoning_effort=getattr(request, "reasoning_effort", None),
             ):
                 # 5. 发送 SSE 事件（格式：data: {json}\n\n）
                 yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"

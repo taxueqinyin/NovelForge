@@ -109,6 +109,7 @@ async def stream_chat_plain(
         max_tokens=16384 if request.max_tokens is None else request.max_tokens,
         timeout=request.timeout or 90,
         thinking_enabled=getattr(request, "thinking_enabled", None),
+        reasoning_effort=getattr(request, "reasoning_effort", None),
     )
 
     messages = [
@@ -189,6 +190,7 @@ async def stream_chat_with_react(
         max_tokens=request.max_tokens,
         timeout=request.timeout,
         thinking_enabled=getattr(request, "thinking_enabled", None),
+        reasoning_effort=getattr(request, "reasoning_effort", None),
         max_steps=MAX_REACT_STEPS,
         protocol_instructions=ASSISTANT_REACT_PROTOCOL_INSTRUCTIONS,
         log_tag="Assistant-React",
@@ -230,6 +232,7 @@ async def stream_chat_with_tools(
         max_tokens=16384 if request.max_tokens is None else request.max_tokens,
         timeout=request.timeout or 90,
         thinking_enabled=getattr(request, "thinking_enabled", None),
+        reasoning_effort=getattr(request, "reasoning_effort", None),
         enable_summarization=bool(enable_summarization),
         max_tokens_before_summary=max_tokens_before_summary,
         log_tag="LangChain+Agent",

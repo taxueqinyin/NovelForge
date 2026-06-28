@@ -32,6 +32,7 @@ async def stream_agent_with_tools(
     max_tokens_before_summary: int = 8192,
     history_messages: Optional[Sequence[dict[str, str]]] = None,
     log_tag: str = "ToolAgent",
+    reasoning_effort: Optional[str] = None,
 ) -> AsyncGenerator[dict, None]:
     ok, reason = precheck_quota(
         session,
@@ -49,6 +50,7 @@ async def stream_agent_with_tools(
         max_tokens=max_tokens,
         timeout=timeout,
         thinking_enabled=thinking_enabled,
+        reasoning_effort=reasoning_effort,
     )
 
     if set_deps is not None:

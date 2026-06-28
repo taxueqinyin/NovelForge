@@ -3122,6 +3122,12 @@ export interface components {
              * @default 0
              */
             used_calls: number | null;
+            /**
+             * Reasoning Effort
+             * @default none
+             * @enum {string}
+             */
+            reasoning_effort?: "none" | "low" | "medium" | "high";
         };
         /** LLMConfigRead */
         LLMConfigRead: {
@@ -3182,6 +3188,12 @@ export interface components {
              * @default 0
              */
             used_calls: number | null;
+            /**
+             * Reasoning Effort
+             * @default none
+             * @enum {string}
+             */
+            reasoning_effort?: "none" | "low" | "medium" | "high";
             /** Id */
             id: number;
         };
@@ -3219,6 +3231,8 @@ export interface components {
             used_tokens_output?: number | null;
             /** Used Calls */
             used_calls?: number | null;
+            /** Reasoning Effort */
+            reasoning_effort?: ("none" | "low" | "medium" | "high") | null;
         };
         /** LLMConnectionTest */
         LLMConnectionTest: {

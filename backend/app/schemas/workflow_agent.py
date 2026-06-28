@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -9,6 +9,9 @@ from pydantic import BaseModel, Field
 class WorkflowAgentMode(str, Enum):
     SUGGEST = "suggest"
     AUTO_APPLY = "auto_apply"
+
+
+ReasoningEffort = Literal["none", "low", "medium", "high"]
 
 
 class WorkflowAgentChatRequest(BaseModel):
@@ -23,6 +26,11 @@ class WorkflowAgentChatRequest(BaseModel):
     timeout: Optional[float] = Field(default=None, description="超时时间（秒）")
     thinking_enabled: Optional[bool] = Field(default=None, description="是否启用推理输出")
     react_mode_enabled: Optional[bool] = Field(default=None, description="是否启用 React 文本协议模式")
+    # 思考/推理等级（覆盖 LLM 配置默认值）：none/low/medium/high
+    reasoning_effort: Optional[ReasoningEffort] = Field(
+        default=None,
+        description="思考/推理等级覆盖；不传则使用 LLM 配置中的 reasoning_effort",
+    )
     history_messages: Optional[List[Dict[str, str]]] = Field(
         default=None,
         description="前端传入的会话历史（简化版），每项包含 role/content",

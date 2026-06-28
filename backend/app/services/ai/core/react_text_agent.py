@@ -430,6 +430,7 @@ async def stream_chat_with_react_protocol(
     history_messages: Optional[Sequence[dict[str, str]]] = None,
     protocol_instructions: Optional[str] = None,
     log_tag: str = "React-Agent",
+    reasoning_effort: Optional[str] = None,
 ) -> AsyncGenerator[dict, None]:
     final_user_prompt = build_react_user_prompt(
         context_info=context_info or "",
@@ -454,6 +455,7 @@ async def stream_chat_with_react_protocol(
         max_tokens=max_tokens,
         timeout=timeout or 90,
         thinking_enabled=thinking_enabled,
+        reasoning_effort=reasoning_effort,
     )
 
     if set_deps is not None:

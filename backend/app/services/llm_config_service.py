@@ -113,6 +113,10 @@ def _normalize_capability_fields(db_config: LLMConfig) -> None:
         mode = "auto"
     db_config.recommended_assistant_mode = mode
     db_config.disable_stream = bool(getattr(db_config, "disable_stream", False))
+    effort = (getattr(db_config, "reasoning_effort", None) or "none").strip().lower()
+    if effort not in {"none", "low", "medium", "high"}:
+        effort = "none"
+    db_config.reasoning_effort = effort
 
 
 def create_llm_config(session: Session, config_in: LLMConfigCreate) -> LLMConfig:
@@ -263,6 +267,7 @@ def copy_llm_config(session: Session, config_id: int) -> LLMConfig | None:
         capability_summary=source_config.capability_summary,
         recommended_assistant_mode=getattr(source_config, "recommended_assistant_mode", "auto"),
         disable_stream=getattr(source_config, "disable_stream", False),
+        reasoning_effort=getattr(source_config, "reasoning_effort", "none"),
         capability_last_checked_at=getattr(source_config, "capability_last_checked_at", None),
     )
     _normalize_integral_fields(new_config)

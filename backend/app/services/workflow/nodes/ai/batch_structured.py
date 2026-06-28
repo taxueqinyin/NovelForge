@@ -32,6 +32,11 @@ class BatchStructuredInput(BaseModel):
         False,
         description="是否使用指令流模式（复杂结构推荐开启，简单结构可关闭以使用原生结构化）",
     )
+    # 思考/推理等级覆盖：none/low/medium/high；不传则使用 LLM 配置中的 reasoning_effort
+    reasoning_effort: Optional[str] = Field(
+        default=None,
+        description="思考/推理等级覆盖：none/low/medium/high；不传则使用 LLM 配置中的 reasoning_effort",
+    )
     cache_key: Optional[str] = Field(None, description="缓存Key (用于断点续传)，若为空则使用 item.path 或 index")
 
 
@@ -162,6 +167,7 @@ class BatchStructuredNode(BaseNode[BatchStructuredInput, BatchStructuredOutput])
                     use_instruction_flow=inputs.use_instruction_flow,
                     track_stats=True,
                     return_logs=True,
+                    reasoning_effort=inputs.reasoning_effort,
                 )
                 
                 logger.info(f"[BatchStructured] Item {index}: ✅ LLM 调用完成")

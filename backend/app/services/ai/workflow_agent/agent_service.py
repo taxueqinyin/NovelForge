@@ -154,6 +154,7 @@ async def stream_workflow_agent_chat(
                 timeout=request.timeout,
                 thinking_enabled=request.thinking_enabled,
                 react_mode_enabled=request.react_mode_enabled,
+                reasoning_effort=getattr(request, "reasoning_effort", None),
             )
         )
 
@@ -169,6 +170,7 @@ async def stream_workflow_agent_chat(
             max_tokens=16384 if request.max_tokens is None else request.max_tokens,
             timeout=request.timeout if request.timeout is not None else 90,
             thinking_enabled=request.thinking_enabled,
+            reasoning_effort=getattr(request, "reasoning_effort", None),
             history_messages=history_messages,
             enable_summarization=False,
             max_tokens_before_summary=8192,
@@ -191,6 +193,7 @@ async def stream_workflow_agent_chat(
             max_tokens=request.max_tokens,
             timeout=request.timeout,
             thinking_enabled=request.thinking_enabled,
+            reasoning_effort=getattr(request, "reasoning_effort", None),
             history_messages=history_messages,
             max_steps=100,
             log_tag="WorkflowAgent-React",

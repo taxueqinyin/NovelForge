@@ -9,6 +9,8 @@ LLMApiProtocol = Literal["chat_completions", "responses"]
 LLMAssistantMode = Literal["auto", "standard", "react", "plain"]
 LLMCapabilityOverall = Literal["full", "writing_review_only", "react_assistant", "plain_only", "unusable", "unknown"]
 LLMCapabilityStatus = Literal["pass", "fail", "skip"]
+# 思考/推理等级：none=不开启，low/medium/high=不同强度
+LLMReasoningEffort = Literal["none", "low", "medium", "high"]
 
 class LLMConfigBase(SQLModel):
     provider: str
@@ -31,6 +33,7 @@ class LLMConfigBase(SQLModel):
     capability_summary: Optional[dict[str, Any]] = None
     recommended_assistant_mode: LLMAssistantMode = "auto"
     disable_stream: bool = False
+    reasoning_effort: LLMReasoningEffort = "none"
     capability_last_checked_at: Optional[datetime] = None
 
 class LLMConfigCreate(LLMConfigBase):
@@ -59,6 +62,7 @@ class LLMConfigUpdate(SQLModel):
     capability_summary: Optional[dict[str, Any]] = None
     recommended_assistant_mode: Optional[LLMAssistantMode] = None
     disable_stream: Optional[bool] = None
+    reasoning_effort: Optional[LLMReasoningEffort] = None
     capability_last_checked_at: Optional[datetime] = None
 
 class LLMConnectionTest(SQLModel):

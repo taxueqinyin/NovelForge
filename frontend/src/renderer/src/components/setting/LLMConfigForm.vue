@@ -123,6 +123,20 @@
       <span style="margin-left: 8px; color: #888">-1 表示不限</span>
     </el-form-item>
 
+    <el-form-item label="思考等级" prop="reasoning_effort">
+      <el-select v-model="form.reasoning_effort" style="width: 100%;">
+        <el-option
+          v-for="opt in reasoningEffortOptions"
+          :key="opt.value"
+          :label="opt.label"
+          :value="opt.value"
+        />
+      </el-select>
+      <span style="margin-left: 8px; color: #888">
+        写入请求 body 决定模型思考强度（仅部分模型支持）
+      </span>
+    </el-form-item>
+
     <el-form-item label="模型能力">
       <div class="capability-panel">
         <div class="capability-actions">
@@ -191,6 +205,14 @@ import type { LLMCapabilityTestResult } from '@renderer/api/setting'
 type LLMConfig = components['schemas']['LLMConfigRead']
 type LLMApiProtocol = 'chat_completions' | 'responses'
 type LLMAssistantMode = 'auto' | 'standard' | 'react' | 'plain'
+type LLMReasoningEffort = 'none' | 'low' | 'medium' | 'high'
+
+const reasoningEffortOptions: { value: LLMReasoningEffort; label: string }[] = [
+  { value: 'none', label: '不开启' },
+  { value: 'low', label: '低' },
+  { value: 'medium', label: '中' },
+  { value: 'high', label: '高' },
+]
 
 const props = defineProps<{
   initialData?: LLMConfig | null
@@ -220,6 +242,7 @@ const form = reactive({
   capability_summary: null as any,
   recommended_assistant_mode: 'auto' as LLMAssistantMode,
   disable_stream: false,
+  reasoning_effort: 'none' as LLMReasoningEffort,
   capability_last_checked_at: null as string | null,
   token_limit: -1,
   call_limit: -1,
@@ -309,6 +332,7 @@ watch(
       form.capability_summary = (newData as any).capability_summary || null
       form.recommended_assistant_mode = ((newData as any).recommended_assistant_mode || 'auto') as LLMAssistantMode
       form.disable_stream = !!(newData as any).disable_stream
+      form.reasoning_effort = (((newData as any).reasoning_effort || 'none') as LLMReasoningEffort)
       form.capability_last_checked_at = (newData as any).capability_last_checked_at || null
       capabilityResult.value = form.capability_summary as LLMCapabilityTestResult | null
       form.token_limit = (newData as any).token_limit ?? -1
@@ -331,6 +355,7 @@ watch(
     form.capability_summary = null
     form.recommended_assistant_mode = 'auto'
     form.disable_stream = false
+    form.reasoning_effort = 'none'
     form.capability_last_checked_at = null
     capabilityResult.value = null
     form.token_limit = -1
@@ -364,6 +389,7 @@ async function handleSubmit() {
     capability_summary: form.capability_summary || undefined,
     recommended_assistant_mode: form.recommended_assistant_mode,
     disable_stream: form.disable_stream,
+    reasoning_effort: form.reasoning_effort,
     capability_last_checked_at: form.capability_last_checked_at || undefined,
   })
 }

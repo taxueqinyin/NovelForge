@@ -49,6 +49,11 @@ class DebateInput(BaseModel):
     
     temperature: float = Field(0.7, description="生成温度", ge=0.0, le=2.0)
     max_tokens: int = Field(2000, description="单次回复最大Token")
+    # 思考/推理等级覆盖：none/low/medium/high；不传则使用 LLM 配置中的 reasoning_effort
+    reasoning_effort: Optional[str] = Field(
+        default=None,
+        description="思考/推理等级覆盖：none/low/medium/high；不传则使用 LLM 配置中的 reasoning_effort",
+    )
 
 
 class DebateOutput(BaseModel):
@@ -221,7 +226,8 @@ class DebateNode(BaseNode[DebateInput, DebateOutput]):
                 system_prompt=system_prompt,
                 temperature=input_data.temperature,
                 max_tokens=input_data.max_tokens,
-                max_retries=3
+                max_retries=3,
+                reasoning_effort=input_data.reasoning_effort,
             )
             
             logger.info(f"[AI.Debate] {role} ({name}) 发言完成")
